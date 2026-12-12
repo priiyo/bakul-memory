@@ -62,7 +62,7 @@ function WorldSwitch({ children }: { children: React.ReactNode }) {
     const inWorld = xp.ui.phase === "story" && xp.t >= T.flashPeak - 0.05;
     if (g.current) g.current.visible = inWorld;
     const fog = scene.fog as THREE.FogExp2 | null;
-    if (fog) fog.density = inWorld ? 0.014 : 0;
+    if (fog) fog.density = inWorld ? 0.0085 : 0;
     scene.background = inWorld ? null : VOID_BG;
   });
   return <group ref={g}>{children}</group>;
@@ -72,7 +72,7 @@ const VOID_BG = new THREE.Color("#07060a");
 export function SceneRoot({ q, onParticlesReady }: { q: QualitySettings; onParticlesReady: () => void }) {
   return (
     <>
-      <fogExp2 attach="fog" args={["#e8c995", 0.014]} />
+      <fogExp2 attach="fog" args={["#e9d6a8", 0.0085]} />
       <Clock />
       <CameraRig />
       <Suspense fallback={null}>
@@ -81,10 +81,10 @@ export function SceneRoot({ q, onParticlesReady }: { q: QualitySettings; onParti
           <BakulEnvironment q={q}>
             <BakulTree leafCards={q.leafCards} shadows={q.shadows} />
             <FallingFlowers count={q.falling} groundCount={q.groundFlowers} />
-            <CharacterScene />
+            <CharacterScene onReady={onParticlesReady} />
           </BakulEnvironment>
         </WorldSwitch>
-        <ParticleSystem perPortrait={q.memoryParticles} onReady={onParticlesReady} />
+        <ParticleSystem count={Math.round(q.memoryParticles * 1.3)} />
         <BurstSystem />
       </Suspense>
       {q.bloom && (

@@ -177,6 +177,7 @@ class AudioEngine {
       if (!res.ok || type.includes("text/html")) return false;
       const el = new Audio(MUSIC_SRC);
       el.loop = true;
+      el.volume = 1;
       el.crossOrigin = "anonymous";
       const node = this.ctx!.createMediaElementSource(el);
       node.connect(this.musicBus);

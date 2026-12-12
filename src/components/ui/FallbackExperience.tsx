@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { INTRO_TEXT, PHOTOS, STORY_CUES, REPLAY_TEXT, MIRROR_BOY_PHOTO, A } from "@/lib/constants";
+import { INTRO_TEXT, STORY_CUES, REPLAY_TEXT, A } from "@/lib/constants";
 import { Bilingual } from "./Bilingual";
 
 /**
@@ -20,7 +20,6 @@ export function FallbackExperience() {
     lines.forEach((_, k) => ts.push(window.setTimeout(() => setI(k), 1200 + k * 5200)));
     return () => ts.forEach(clearTimeout);
   }, [lines, run]);
-  const showPeople = i >= 4;
   const done = i >= lines.length - 1;
 
   const petals = useMemo(
@@ -39,24 +38,6 @@ export function FallbackExperience() {
           style={{ left: `${p.left}%`, width: p.size, animationDelay: `${p.delay}s`, animationDuration: `${p.dur}s` }}
         />
       ))}
-      <AnimatePresence>
-        {showPeople && (
-          <motion.div
-            className="absolute inset-x-0 top-[8vh] flex justify-center gap-[6vw] px-6"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 3 }}
-          >
-            <img src={PHOTOS.girl} alt="" className="h-[38vh] w-auto object-contain portrait-mask drop-shadow-[0_0_30px_rgba(255,200,120,0.35)]" />
-            <img
-              src={PHOTOS.boy}
-              alt=""
-              className="h-[38vh] w-auto object-contain portrait-mask drop-shadow-[0_0_30px_rgba(255,200,120,0.35)]"
-              style={{ transform: MIRROR_BOY_PHOTO ? "scaleX(-1)" : undefined }}
-            />
-          </motion.div>
-        )}
-      </AnimatePresence>
       <div className="absolute inset-x-0 bottom-[16vh] px-6 flex justify-center">
         <AnimatePresence mode="wait">
           {i >= 0 && (

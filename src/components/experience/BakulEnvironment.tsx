@@ -29,8 +29,8 @@ function Sky() {
           uniform vec3 uSun; varying vec3 vDir;
           void main(){
             float h = vDir.y;
-            vec3 top = vec3(0.70, 0.75, 0.74);
-            vec3 mid = vec3(0.98, 0.87, 0.67);
+            vec3 top = vec3(0.62, 0.74, 0.82);
+            vec3 mid = vec3(0.97, 0.9, 0.74);
             vec3 hor = vec3(0.96, 0.72, 0.43);
             vec3 col = mix(hor, mid, smoothstep(-0.02, 0.18, h));
             col = mix(col, top, smoothstep(0.2, 0.85, h));
@@ -55,7 +55,7 @@ function Ground({ shadows }: { shadows: boolean }) {
   const [grass, brick] = useTexture([A("/images/grass.jpg"), A("/images/ground-brick.jpg")]);
   useMemo(() => {
     grass.wrapS = grass.wrapT = THREE.RepeatWrapping;
-    grass.repeat.set(40, 40);
+    grass.repeat.set(60, 60);
     grass.colorSpace = THREE.SRGBColorSpace;
     brick.wrapS = brick.wrapT = THREE.MirroredRepeatWrapping;
     brick.colorSpace = THREE.SRGBColorSpace;
@@ -108,7 +108,7 @@ function Ground({ shadows }: { shadows: boolean }) {
     <group>
       <mesh rotation-x={-Math.PI / 2} receiveShadow={shadows}>
         <circleGeometry args={[120, 64]} />
-        <meshStandardMaterial map={grass} color="#b9b089" roughness={1} />
+        <meshStandardMaterial map={grass} color="#d8e0b0" roughness={1} />
       </mesh>
       {/* brick walkway (texture taken from the real ground that day) */}
       <mesh rotation-x={-Math.PI / 2} position={[0, 0.006, 4.4]} receiveShadow={shadows}>
@@ -161,7 +161,7 @@ function DistantTrees() {
       const z = Math.sin(a) * r - 4;
       const s = 8 + rnd() * 10;
       const shade = 0.75 + rnd() * 0.25;
-      const c = new THREE.Color(0.24 * shade, 0.3 * shade, 0.17 * shade).getStyle();
+      const c = new THREE.Color(0.1 * shade, 0.19 * shade, 0.08 * shade).getStyle();
       arr.push({ p: [x, s * 0.5 - 0.2, z], s, k: i % 3, c, ry: Math.atan2(-x, -z + 6) });
     }
     return arr;
@@ -188,7 +188,7 @@ function Grass({ count }: { count: number }) {
     const idx: number[] = [];
     let v = 0;
     for (let b = 0; b < blades; b++) {
-      const h = 0.14 + rnd() * 0.22;
+      const h = 0.05 + rnd() * 0.07;
       const a = rnd() * Math.PI * 2;
       const lean = 0.05 + rnd() * 0.12;
       const ox = (rnd() - 0.5) * 0.08;
@@ -205,7 +205,7 @@ function Grass({ count }: { count: number }) {
         const px = ox + dx * off;
         const pz = oz + dz * off;
         pos.push(px - dz * ww, y, pz + dx * ww, px + dz * ww, y, pz - dx * ww);
-        const c0 = [0.12 + t * 0.35, 0.2 + t * 0.32, 0.07 + t * 0.12];
+        const c0 = [0.14 + t * 0.2, 0.3 + t * 0.3, 0.08 + t * 0.1];
         col.push(...c0, ...c0);
         if (s < segs) {
           idx.push(v, v + 1, v + 2, v + 1, v + 3, v + 2);
@@ -236,7 +236,7 @@ function Grass({ count }: { count: number }) {
       const z = Math.sin(a) * r + TREE_POS[2];
       if (Math.abs(x) < 3.0 && z > -0.6 && z < 10.5) continue; // keep the walkway clear
       if (Math.hypot(x - TREE_POS[0], z - TREE_POS[2]) < 1.85) continue;
-      const s = 0.7 + rnd() * 0.9;
+      const s = 0.5 + rnd() * 0.5;
       q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), rnd() * Math.PI * 2);
       m.compose(new THREE.Vector3(x, 0, z), q, new THREE.Vector3(s, s * (0.8 + rnd() * 0.6), s));
       matrices.push(m.clone());
@@ -443,7 +443,7 @@ export function BakulEnvironment({ q, children }: { q: QualitySettings; children
       <Ground shadows={q.shadows} />
       <GatheredFlowers />
       <DistantTrees />
-      {q.grass > 0 && <Grass count={q.grass} />}
+      {q.grass > 0 && <Grass count={Math.round(q.grass * 0.35)} />}
       <LightRays />
       <Dust count={q.dust} />
       {children}

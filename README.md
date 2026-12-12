@@ -35,34 +35,40 @@ Useful URL options:
 
 ---
 
-## 2. Replace the photos (no code changes)
+## 2. The characters, the flowers and the music
 
-Everything personal lives in `public/images/`. Replace a file with one **of the same name**:
+| File | What it is |
+|---|---|
+| `public/models/boy.glb`, `public/models/girl.glb` | The two animated 3D characters (rigged, with animation clips) |
+| `public/images/bakul-flower.png` | A real Bakul flower, cut out from a photo |
+| `public/images/bakul-pile.png` | The real Bakul flowers from that day (roses removed) |
+| `public/images/ground-brick.jpg` | The real brick ground from that day |
+| `public/audio/bakultola.mp3` | "Bakultola" — original piano + strings music made for this memory |
 
-| File | What it is | Tips |
-|---|---|---|
-| `boy.png` | His portrait | **Transparent PNG** cut-out works best (head + shoulders) |
-| `girl.png` | Her portrait | **Transparent PNG** cut-out works best |
-| `bakul-pile.png` | The real Bakul flowers from that day (roses removed) | Shown resting on the brick ring around the tree |
-| `ground-brick.jpg` | The real brick ground from that day | Used for the walkway and tree ring |
-| `bakul-flower.png` | A single Bakul flower sprite | Used for every falling / floating flower |
-
-To cut a person out of a normal photo you can use any background remover
-(remove.bg, Photoshop, Canva), or the included script:
+### Editing the characters
+The characters are built entirely from code in Blender, so they can be changed and re-exported:
 
 ```bash
-pip install rembg pillow
-python scripts/cutout.py my-photo.jpg public/images/girl.png
+pip install bpy==5.3.1          # Blender as a Python module (Python 3.13)
+python scripts/blender/build_characters.py out/ preview
+cp out/boy.glb out/girl.glb public/models/
 ```
 
-**Note about the boy's photo:** the current one is a mirror selfie, so the app flips it back to
-his real orientation. If you replace it with a normal (non-mirror) photo, set
-`MIRROR_BOY_PHOTO = false` in `src/lib/constants.ts`.
+Skin, hair and clothing colours, body proportions and poses are near the top of each
+`build_boy()` / `build_girl()` function. Each animation clip (`Idle`, `PickFlower`, `HoldLook`,
+`Watch`, `Reach`) is a small pose function in the same file.
 
-If a portrait file is missing, the app shows a soft abstract silhouette instead — it never
-pretends a placeholder is one of the real people.
+### Adding a new animation
+1. In `scripts/blender/build_characters.py`, add a clip with `bake_clip(arm, "MyClip", seconds, pose_fn)`.
+2. Re-export the GLB (above).
+3. Add a cue in `ANIMATION_CUES` in `src/lib/constants.ts`, e.g. `{ clip: "MyClip", at: 47 }`.
 
----
+Clips can also be made in the Blender app (or taken from Mixamo) as long as they target the
+same skeleton — they just need to be exported as named animations in the GLB.
+
+### Music
+Replace `public/audio/bakultola.mp3` with any mp3 (keep the name, or change `MUSIC_SRC`).
+To regenerate the original piece: `python scripts/music/compose.py out.wav`.
 
 ## 3. Customise the words, timing and music
 
@@ -71,10 +77,10 @@ All in **`src/lib/constants.ts`**:
 - `INTRO_TEXT`, `STORY_CUES`, `REPLAY_TEXT` — every line on screen (Bangla + the small English line).
   Each story cue has `from` / `to` in seconds.
 - `SHOW_ENGLISH` — set to `false` for Bangla only.
-- `MUSIC_SRC` — put an mp3 in `public/audio/` and set e.g. `"/audio/ambient.mp3"`.
-  Left empty, a soft generated score (pad + music-box notes) plays instead.
+- `MUSIC_SRC` — the background music file (set to `""` for the softly generated score).
+- `ANIMATION_CUES` — when each character animation plays.
 - `BOY_POS`, `GIRL_POS`, `TREE_POS`, `SUN_POS` — scene layout.
-- `T` — story beats (when he picks the special flower, when the portraits appear, …).
+- `T` — story beats (when he picks the special flower, when the great flower forms, …).
 
 Camera moves are keyframed in `WORLD_TRACK` inside `src/lib/animationConfig.ts`.
 
@@ -104,7 +110,7 @@ relative paths: `NEXT_PUBLIC_BASE=. npm run build`.
 | 9–20 s | **The Bakul tree** — warm white flash, slow camera reveal of the tree, light shafts, dust, falling flowers |
 | 20–25 s | **The two of them** — he bends and gathers flowers one by one; she watches him |
 | 25–36 s | **Flower particles** — as he lifts one flower, light rises from it, swirls around him, streams to her and blooms into Bakul flowers |
-| 36–50 s | **The memory comes alive** — the light becomes their two portraits, then one great Bakul flower with an arc of small flowers joining them |
+| 36–50 s | **The memory comes alive** — the light gathers into one great Bakul flower with an arc of small flowers joining them |
 | 50–66 s | **The final moment** — everything slows, the camera drifts back, the world softens; closing lines and **স্মৃতিটা আবার ফিরে দেখো** |
 
 ### Interactions
@@ -134,9 +140,8 @@ src/
       BakulEnvironment.tsx    sky, fog, lights, brick walkway & tree ring, grass, distant trees, light shafts, dust
       BakulTree.tsx           procedural Bakul tree (tapered branch tubes + instanced leaf clusters with wind)
       FallingFlowers.tsx      falling / fallen / picked flowers (instanced), tap-to-dissolve
-      CharacterScene.tsx      the two figures: rigged, animated, back-lit with a warm rim light
-      ParticleSystem.tsx      the GPU memory particles (one shader, seven morph stages)
-      PortraitProjections.tsx 2.5D layered photo-portraits with a golden dissolve
+      CharacterScene.tsx      loads the two animated GLB characters and plays ANIMATION_CUES from story time
+      ParticleSystem.tsx      the GPU memory particles (one shader, six morph stages)
       BurstSystem.tsx         pooled golden particle bursts
     ui/
       IntroOverlay.tsx  StoryText.tsx  Bilingual.tsx  AudioControl.tsx
@@ -146,15 +151,17 @@ src/
     useResponsiveQuality.ts  device tier detection + presets, WebGL check
   lib/
     constants.ts       ← all personal content, layout and timing
-    animationConfig.ts camera tracks, easing, shared GLSL noise, portrait layout
-    particleUtils.ts   photo → particle sampling, Bakul flower shapes, placeholders
+    animationConfig.ts camera tracks, easing, shared GLSL noise
+    particleUtils.ts   Bakul flower shapes, random helpers
     materials.ts       wind + rim-light shader patches
     audio.ts           generated soundscape (wind, birds, score, chimes)
     store.ts           tiny mutable store for per-frame state
 public/
   images/  audio/  models/
 scripts/
-  cutout.py            background removal helper for new photos
+  blender/build_characters.py   models, rigs, animates and exports the two characters
+  music/compose.py              composes and renders the background music
+  cutout.py                     background removal helper for photos
 ```
 
 ---
@@ -173,8 +180,7 @@ scripts/
 
 ## 8. Known limitations
 
-- **The figures are stylised, faceless golden-hour silhouettes.** Building realistic 3D people
-  from two photos isn't reliably possible in the browser, so their real faces appear instead in
-  the 2.5D photo-portraits (Scene 6). Close up in Memory Mode, the figures read as simple forms.
-- The tree, grass and park are procedural, inspired by Chandrima Uddan rather than a scan of the exact spot.
-- The generated music is intentionally minimal; add your own track via `MUSIC_SRC` for a richer score.
+- The characters are stylised 3D animation characters (like an animated film), made from simple
+  sculpted forms. For photo-real people, create avatars from photos with a tool such as
+  MetaPerson / Avaturn, then rig them on the same skeleton and swap the GLB files.
+- The tree, lawn and park are procedural, inspired by Chandrima Uddan rather than a scan of the exact spot.

@@ -12,31 +12,55 @@ const BASE = process.env.NEXT_PUBLIC_BASE ?? "";
 export const A = (p: string) => `${BASE}${p}`;
 
 export const PHOTOS = {
-  /** Boy — transparent PNG cut-out works best (see README). */
-  boy: A("/images/boy.png"),
-  /** Girl — transparent PNG cut-out works best. */
-  girl: A("/images/girl.png"),
   /** The real fallen Bakul flowers from that day (cut out, roses removed). */
   flowerPile: A("/images/bakul-pile.png"),
   /** The real brick ground from that day. */
   ground: A("/images/ground-brick.jpg"),
-  /** Optional reference photos (used in the no-WebGL fallback if present). */
-  place: A("/images/chandrima-uddan.jpg"),
-  tree: A("/images/bakul-tree.jpg"),
+} as const;
+
+/** The two animated 3D characters (made in Blender — see scripts/blender). */
+export const MODELS = {
+  boy: A("/models/boy.glb"),
+  girl: A("/models/girl.glb"),
 } as const;
 
 /**
- * The boy's photo is a mirror selfie, so it is already flipped.
- * Flipping it back restores his real face orientation (and makes him look
- * toward the girl's portrait). Set to false if you replace it with a normal photo.
+ * Animation timeline for the characters, in seconds of story time.
+ * Each entry starts a clip from the character's GLB file. To add a new
+ * animation: export it from Blender as a new clip, then add a cue here.
+ *   loop  — repeats until the next cue
+ *   yaw   — small turn of the whole body (radians) while the clip plays
  */
-export const MIRROR_BOY_PHOTO = true;
+export interface AnimCue {
+  clip: string;
+  at: number;
+  loop?: boolean;
+  yaw?: number;
+}
+const PICK_START = 7.7;
+const PICK_EVERY = 7;
+const PICK_YAWS = [0, 0.14, -0.1, 0.18, -0.06];
+export const ANIMATION_CUES: Record<"boy" | "girl", AnimCue[]> = {
+  boy: [
+    { clip: "Idle", at: -1000, loop: true },
+    ...PICK_YAWS.map((yaw, k) => ({ clip: "PickFlower", at: PICK_START + k * PICK_EVERY, yaw })),
+    { clip: "HoldLook", at: PICK_START + PICK_YAWS.length * PICK_EVERY, loop: true, yaw: 0.05 },
+  ],
+  girl: [
+    { clip: "Watch", at: -1000, loop: true },
+    { clip: "Reach", at: 30.6 },
+    { clip: "Watch", at: 35, loop: true },
+  ],
+};
+/** Moment inside "PickFlower" when his fingers close on the flower. */
+export const PICK_MOMENT = 3.8;
 
 /**
- * Optional music file, e.g. "/audio/ambient.mp3" (put the file in /public/audio).
- * Leave empty to use the soft generated score.
+ * Background music: "Bakultola", an original piano + strings piece made for this
+ * memory (scripts/music/compose.py). Replace the file in /public/audio to use your own,
+ * or set this to "" to fall back to the softly generated score.
  */
-export const MUSIC_SRC: string = "";
+export const MUSIC_SRC: string = A("/audio/bakultola.mp3");
 
 /** Show the small English line under each Bangla line. */
 export const SHOW_ENGLISH = true;
@@ -94,12 +118,8 @@ export const T = {
   swirlEnd: 30,
   bridgeEnd: 33,
   flowersEnd: 36,
-  portraitsStart: 36.5,
-  portraitsFull: 39.5,
-  photoIn: 40,
-  photoOut: 45,
-  grandStart: 46,
-  grandEnd: 50,
+  grandStart: 39,
+  grandEnd: 44,
   settleStart: 50.5,
   blurStart: 51,
 };

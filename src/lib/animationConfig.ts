@@ -39,8 +39,8 @@ export const WORLD_TRACK: Key[] = [
   { t: 27, pos: [2.3, 1.6, 6.0], look: [0.2, 1.0, 0.6] },
   { t: 31, pos: [0.7, 1.75, 6.6], look: [-0.4, 1.3, 0.4] },
   { t: 35, pos: [-0.3, 1.9, 6.6], look: [-0.5, 1.6, 0.3] },
-  { t: 39, pos: [-0.2, 2.85, 9.2], look: [-0.15, 2.75, 1.6] },
-  { t: 45, pos: [0.35, 2.95, 9.6], look: [-0.1, 2.8, 1.6] },
+  { t: 39, pos: [-0.2, 2.3, 8.6], look: [-0.25, 2.0, 1.0] },
+  { t: 45, pos: [0.35, 2.6, 9.4], look: [-0.15, 2.3, 1.2] },
   { t: 50, pos: [0, 3.3, 11.8], look: [-0.15, 2.8, 1] },
   { t: 58, pos: [0, 4.0, 16], look: [0, 2.7, -0.5] },
   { t: 66, pos: [0, 5.0, 21], look: [0, 3.1, -1] },
@@ -121,20 +121,5 @@ vec3 pointerPush(vec3 p, vec3 ro, vec3 rd, float radius, float strength){
 }
 `;
 
-/** Where the two photo-portraits float in Scene 6 (adapts to tall phone screens). */
-export function portraitLayout(aspect: number) {
-  if (aspect < 0.8) {
-    return {
-      girl: new THREE.Vector3(-0.3, 4.3, 2.7),
-      boy: new THREE.Vector3(0.3, 2.02, 2.7),
-      scale: 2.3,
-    };
-  }
-  return {
-    girl: new THREE.Vector3(-1.45, 2.85, 2.4),
-    boy: new THREE.Vector3(1.25, 2.85, 2.4),
-    scale: 1.9,
-  };
-}
-
+/** Centre of the great Bakul flower the particles form in Scene 6. */
 export const GRAND_CENTER = new THREE.Vector3(-0.15, 3.25, 2.3);

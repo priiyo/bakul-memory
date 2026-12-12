@@ -147,7 +147,7 @@ export function BakulTree({ leafCards, shadows }: { leafCards: number; shadows: 
           side: THREE.DoubleSide,
           roughness: 0.55,
           metalness: 0.02,
-          color: "#d5dcbc",
+          color: "#e4efc4",
         }),
         { amount: 0.05, freq: 1.1, translucency },
       );
