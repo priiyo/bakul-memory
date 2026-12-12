@@ -66,9 +66,6 @@ function IntroInner({ onEnter }: { onEnter: () => void }) {
                 >
                   <span className="absolute inset-0 rounded-full shadow-[0_0_40px_rgba(255,200,120,0.18)] group-hover:shadow-[0_0_60px_rgba(255,200,120,0.35)] transition-shadow duration-700" />
                   <span className="relative font-bn-sans text-lg tracking-wide">{INTRO_TEXT.enter.bn}</span>
-                  <span className="relative block font-ui text-[0.68rem] uppercase tracking-[0.32em] text-[#f3d9b1]/60 mt-0.5">
-                    {INTRO_TEXT.enter.en}
-                  </span>
                 </motion.button>
               )}
             </AnimatePresence>

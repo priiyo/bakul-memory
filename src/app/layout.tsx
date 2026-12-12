@@ -8,8 +8,8 @@ import "@fontsource/cormorant-garamond/500.css";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "বকুলতলার স্মৃতি · The Memory Beneath the Bakul Tree",
-  description: "An interactive memory from Chandrima Uddan — under a Bakul tree.",
+  title: "বকুলতলার স্মৃতি",
+  description: "চন্দ্রিমা উদ্যানের এক বকুল গাছের নিচের একটি স্মৃতি।",
   icons: { icon: `${process.env.NEXT_PUBLIC_BASE ?? ""}/images/bakul-flower.png` },
 };
 

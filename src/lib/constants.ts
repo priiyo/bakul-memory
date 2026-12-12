@@ -63,7 +63,7 @@ export const PICK_MOMENT = 3.8;
 export const MUSIC_SRC: string = A("/audio/bakultola.mp3");
 
 /** Show the small English line under each Bangla line. */
-export const SHOW_ENGLISH = true;
+export const SHOW_ENGLISH = false;
 
 export interface TextCue {
   id: string;

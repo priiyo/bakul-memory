@@ -29,7 +29,7 @@ export function MemoryControls() {
         onClick={toggle}
         aria-pressed={ui.memoryMode}
         aria-label={ui.memoryMode ? "Resume the memory" : "Pause and explore (Memory Mode)"}
-        title={ui.memoryMode ? "আবার চলুক · Resume" : "থামিয়ে ঘুরে দেখো · Memory Mode"}
+        title={ui.memoryMode ? "আবার চলুক" : "থামিয়ে ঘুরে দেখো"}
         className="ctrl-btn"
       >
         {ui.memoryMode ? <Play className="w-[18px] h-[18px]" strokeWidth={1.5} /> : <Pause className="w-[18px] h-[18px]" strokeWidth={1.5} />}
@@ -43,7 +43,6 @@ export function MemoryControls() {
             className="fixed left-1/2 -translate-x-1/2 top-6 z-30 px-5 py-2.5 rounded-full bg-black/25 backdrop-blur-md border border-white/10 text-center pointer-events-none"
           >
             <p className="font-bn-sans text-sm text-[#fbe8c8]">মুহূর্তটা থেমে আছে — ঘুরিয়ে দেখো, ফুলে ছুঁয়ে দেখো</p>
-            <p className="font-ui text-[0.62rem] uppercase tracking-[0.25em] text-[#f3d9b1]/60 mt-0.5">Drag to look around · tap a flower</p>
           </motion.div>
         )}
       </AnimatePresence>

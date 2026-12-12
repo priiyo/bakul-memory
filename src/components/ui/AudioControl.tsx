@@ -16,7 +16,7 @@ export function AudioControl() {
     <button
       onClick={toggle}
       aria-label={ui.muted ? "Unmute sound" : "Mute sound"}
-      title={ui.muted ? "শব্দ চালু করো · Unmute" : "শব্দ বন্ধ করো · Mute"}
+      title={ui.muted ? "শব্দ চালু করো" : "শব্দ বন্ধ করো"}
       className="ctrl-btn"
     >
       {ui.muted ? <VolumeX className="w-[18px] h-[18px]" strokeWidth={1.5} /> : <Volume2 className="w-[18px] h-[18px]" strokeWidth={1.5} />}

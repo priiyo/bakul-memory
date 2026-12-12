@@ -39,7 +39,6 @@ export function StoryText({ onReplay }: { onReplay: () => void }) {
           >
             <RotateCcw className="w-4 h-4 opacity-80" strokeWidth={1.5} />
             <span className="font-bn-sans text-base">{REPLAY_TEXT.bn}</span>
-            <span className="font-ui text-[0.65rem] uppercase tracking-[0.28em] text-[#f3d9b1]/60 hidden sm:inline">{REPLAY_TEXT.en}</span>
           </motion.button>
         )}
       </AnimatePresence>

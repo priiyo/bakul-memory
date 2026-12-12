@@ -1,7 +1,6 @@
 "use client";
 /**
- * Soft, fully generated soundscape (no files required):
- *  - wind through leaves (filtered noise with slow gusts)
+ * Soft soundscape:
  *  - distant birds
  *  - a gentle ambient score (warm pad + sparse music-box notes)
  *  - delicate chimes for falling / picked flowers
@@ -61,7 +60,6 @@ class AudioEngine {
     this.fxBus.connect(this.master);
     this.fxBus.connect(this.reverb);
 
-    this.startWind();
     this.scheduleBirds();
     const hasFile = await this.tryMusicFile();
     if (!hasFile) this.startScore();
@@ -131,7 +129,7 @@ class AudioEngine {
   }
 
   gust() {
-    if (!this.ctx) return;
+    if (!this.ctx || !this.windGain) return;
     const now = this.ctx.currentTime;
     this.windGain.gain.cancelScheduledValues(now);
     this.windGain.gain.setTargetAtTime(0.45, now, 0.25);

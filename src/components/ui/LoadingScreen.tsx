@@ -23,7 +23,7 @@ export function LoadingScreen({ ready }: { ready: boolean }) {
             transition={{ duration: 14, repeat: Infinity, ease: "linear" }}
           />
           <p className="font-bn-sans text-[#f3d9b1]/80 mt-6 text-sm">স্মৃতি জেগে উঠছে…</p>
-          <p className="font-ui text-[0.62rem] uppercase tracking-[0.3em] text-[#f3d9b1]/40 mt-1">Gathering the memory · {shown}%</p>
+          <p className="font-ui text-xs text-[#f3d9b1]/40 mt-1">{shown.toLocaleString("bn-BD")}%</p>
         </motion.div>
       )}
     </AnimatePresence>

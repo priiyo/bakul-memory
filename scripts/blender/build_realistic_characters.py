@@ -10,7 +10,7 @@ rigged and animated in Blender, then exported as GLB.
 import sys, os, json, math, itertools, random
 import numpy as np
 import bpy, bmesh
-from mathutils import Vector, Euler, Matrix
+from mathutils import Vector, Euler, Matrix, Quaternion
 
 DATA = sys.argv[1]
 OUT = sys.argv[2]
@@ -437,6 +437,9 @@ def make_hair(cfg, W, arm, body, cut_fn, color, hi, lift=0.0, thickness=0.012, e
 def cloth(cfg, name, W, arm, body, groups, keep, color, rough=0.85, offset=0.006, thick=0.003, sheen=0.3, pattern=None):
     m = material(cfg["name"] + "_" + name, color, rough, sheen=sheen)
     o, used = sub_mesh(cfg["name"] + name, W, groups, keep, [m], offset=offset, with_uv=False)
+    # MakeHuman ships skin weights for its clothing helpers too: use them directly,
+    # so garments bend exactly like the body underneath (no tearing when kneeling)
+    add_weights(o, used)
     if pattern:
         pattern(o)
     # soften the cut edges of the garment
@@ -458,7 +461,6 @@ def cloth(cfg, name, W, arm, body, groups, keep, color, rough=0.85, offset=0.006
     bpy.ops.object.modifier_apply(modifier="sol")
     for p in o.data.polygons:
         p.use_smooth = True
-    transfer_weights(o, body)
     bind(o, arm)
     return o
 
@@ -516,6 +518,76 @@ def face_paint(base, lips, brow, blush, brow_thick=1.0):
     return fn
 
 
+def blob(o):
+    """Smooth a foot-shaped shell into a shoe (no toes)."""
+    bm = bmesh.new()
+    bm.from_mesh(o.data)
+    for _ in range(25):
+        bmesh.ops.smooth_vert(bm, verts=bm.verts, factor=0.5, use_axis_x=True, use_axis_y=True, use_axis_z=True)
+    bm.normal_update()
+    for v in bm.verts:
+        v.co += v.normal * 0.004
+    bm.to_mesh(o.data)
+    bm.free()
+
+
+def soften_crotch(o):
+    """Flatten the front of the trousers so they hang like denim, not tights."""
+    bm = bmesh.new()
+    bm.from_mesh(o.data)
+    band = [v.co.y for v in bm.verts if abs(v.co.x) < 0.1 and 0.93 < v.co.z < 0.98]
+    if band:
+        plane = min(band) + 0.006
+        for v in bm.verts:
+            if abs(v.co.x) < 0.13 and 0.66 < v.co.z < 0.95 and v.co.y < plane:
+                v.co.y = plane + (v.co.y - plane) * 0.15
+    vs = [v for v in bm.verts if abs(v.co.x) < 0.14 and 0.64 < v.co.z < 0.97]
+    for _ in range(10):
+        bmesh.ops.smooth_vert(bm, verts=vs, factor=0.5, use_axis_x=True, use_axis_y=True, use_axis_z=True)
+    bm.to_mesh(o.data)
+    bm.free()
+
+
+def sneakers(cfg, W, arm, upper, sole_col, scale=1.0):
+    """Simple rounded shoes, each riding rigidly on its foot bone."""
+    mu = material(cfg["name"] + "_shoe", upper, 0.55)
+    ms = material(cfg["name"] + "_sole", sole_col, 0.7)
+    out = []
+    for side in ("L", "R"):
+        b = arm.data.bones[f"foot.{side}"]
+        h = arm.matrix_world @ b.head_local
+        t = arm.matrix_world @ b.tail_local
+        d = (t - h)
+        fwd = Vector((d.x, d.y, 0)).normalized()
+        L = 0.27 * scale
+        center = Vector((h.x, h.y, 0.045)) + fwd * (L * 0.28)
+        ang = math.atan2(fwd.x, -fwd.y)
+        for nm, m, zc, sz, sx in (("Shoe", mu, 0.048, 0.052, 1.0), ("Sole", ms, 0.014, 0.018, 1.04)):
+            me = bpy.data.meshes.new(cfg["name"] + nm + side)
+            bm = bmesh.new()
+            bmesh.ops.create_uvsphere(bm, u_segments=28, v_segments=14, radius=1)
+            for v in bm.verts:
+                x, y, z = v.co
+                # toe a little higher and rounder, heel narrower
+                v.co = Vector((x * 0.05 * sx * scale * (1 - 0.15 * max(0, y)), y * L / 2 * sx, z * sz + (0.008 if y < 0 else 0) * max(0, z)))
+            bm.to_mesh(me)
+            bm.free()
+            o = bpy.data.objects.new(cfg["name"] + nm + side, me)
+            bpy.context.scene.collection.objects.link(o)
+            o.data.materials.append(m)
+            o.rotation_euler = (0, 0, ang)
+            o.location = (center.x, center.y, zc)
+            for p_ in o.data.polygons:
+                p_.use_smooth = True
+            bpy.context.view_layer.objects.active = o
+            bpy.ops.object.select_all(action="DESELECT")
+            o.select_set(True)
+            bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+            rigid(o, arm, f"foot.{side}")
+            out.append(o)
+    return out
+
+
 def dress_boy(W, arm, body):
     cfg = BOY
     parts = []
@@ -533,11 +605,11 @@ def dress_boy(W, arm, body):
     def pants(k, i, g):
         c = mh(k)
         return c[1] < 0.6 and c[1] > -7.55 and (c[1] < -1.2 or abs(c[0]) < 1.9)
-    parts.append(cloth(cfg, "Pants", W, arm, body, {"helper-tights"}, pants, srgb("#141418"), 0.88, offset=0.005))
+    parts.append(cloth(cfg, "Pants", W, arm, body, {"helper-tights"}, pants, srgb("#141418"), 0.88, offset=0.006, pattern=soften_crotch))
     # white sneakers from the feet
     def shoe(k, i, g):
-        return mh(k)[1] < -7.45
-    parts.append(cloth(cfg, "Shoes", W, arm, body, {"body"}, shoe, srgb("#efebe4"), 0.6, offset=0.008, thick=0.006, sheen=0.0))
+        return mh(k)[1] < -7.18
+    parts += sneakers(cfg, W, arm, srgb("#e6e2da"), srgb("#2a2a2c"))
     # hair: short at the back and sides, with volume swept up and to one side at the front
     def cut(c):
         return scalp(c, back=6.75, side=7.1, front=7.78)
@@ -657,8 +729,8 @@ def dress_girl(W, arm, body):
         return c[1] < -1.0 and c[1] > -7.55 and (c[1] < -1.6 or abs(c[0]) < 1.9)
     parts.append(cloth(cfg, "Salwar", W, arm, body, {"helper-tights"}, pants, srgb("#1a1618"), 0.9, offset=0.004))
     def shoe(k, i, g):
-        return mh(k)[1] < -7.45
-    parts.append(cloth(cfg, "Shoes", W, arm, body, {"body"}, shoe, srgb("#2b2326"), 0.55, offset=0.006, thick=0.004, sheen=0.0))
+        return mh(k)[1] < -7.18
+    parts += sneakers(cfg, W, arm, srgb("#2b2326"), srgb("#1a1416"), scale=0.88)
     # long open hair (the MakeHuman hair helper reaches the upper back)
     def cut(c):
         return scalp(c, back=6.6, side=6.95, front=7.7)
@@ -666,6 +738,8 @@ def dress_girl(W, arm, body):
     parts += long_hair(cfg, W, arm, body)
     return parts
 
+
+TWIST = float(os.environ.get("TWIST", "1.3"))
 
 RACE_MIX = [("asian", 0.5), ("caucasian", 0.33), ("african", 0.17)]
 
@@ -683,7 +757,7 @@ BOY = {
     ],
     "blink": [("expression/units/asian/eye-left-closure.target", 1.0), ("expression/units/asian/eye-right-closure.target", 1.0)],
     # body skin hidden under the clothes (prevents it poking through)
-    "hide": lambda c: (abs(c[0]) < 2.35 and 0.9 < c[1] < 5.2) or (-7.25 < c[1] < 0.3 and abs(c[0]) < 2.6),
+    "hide": lambda c: (abs(c[0]) < 2.35 and 0.9 < c[1] < 5.2) or (c[1] < 0.3 and abs(c[0]) < 2.9 and c[1] > -9),
     "landmarks": landmarks,
     "skin_color": face_paint(srgb("#c8916d"), srgb("#a26a5e"), srgb("#1a120e"), srgb("#c07a68"), 1.15),
     "dress": lambda W, arm, body: dress_boy(W, arm, body),
@@ -700,7 +774,7 @@ GIRL = {
         ("cheek/r-cheek-volume-incr.target", 0.25),
     ],
     "blink": [("expression/units/asian/eye-left-closure.target", 1.0), ("expression/units/asian/eye-right-closure.target", 1.0)],
-    "hide": lambda c: (abs(c[0]) < 3.7 and 0.0 < c[1] < 5.2) or (-7.25 < c[1] < -0.2 and abs(c[0]) < 2.6),
+    "hide": lambda c: (abs(c[0]) < 3.7 and 0.0 < c[1] < 5.2) or (c[1] < -0.2 and abs(c[0]) < 2.9 and c[1] > -9),
     "landmarks": landmarks,
     "skin_color": face_paint(srgb("#ebc1a4"), srgb("#c86a70"), srgb("#2a1b15"), srgb("#e59a8e"), 0.85),
     "dress": lambda W, arm, body: dress_girl(W, arm, body),
@@ -709,7 +783,7 @@ GIRL = {
 
 # ═════════════════════════ posing & animation ═════════════════════════
 POSE_KEYS = ["hips_y", "hips_z", "thL", "knL", "thR", "knR", "torso", "spine2", "head", "headYaw", "headRoll",
-             "lShX", "lShY", "lShZ", "lEl", "lElY", "rShX", "rShY", "rShZ", "rEl", "rElY", "hipsYaw", "curl"]
+             "lShX", "lShY", "lShZ", "lEl", "lElY", "rShX", "rShY", "rShZ", "rEl", "rElY", "hipsYaw", "curl", "lTwist", "rTwist"]
 
 
 def P(**kw):
@@ -755,6 +829,11 @@ def apply_pose(arm, p):
     pose_delta(pb["lowerarm01.L"], (p["lEl"], p["lElY"], 0))
     pose_delta(pb["upperarm01.R"], (p["rShX"], p["rShY"], p["rShZ"]))
     pose_delta(pb["lowerarm01.R"], (p["rEl"], p["rElY"], 0))
+    # forearm twist (turns the palm) — around the bone's own axis
+    for s_, k in (("L", "lTwist"), ("R", "rTwist")):
+        b = pb[f"lowerarm02.{s_}"]
+        b.rotation_mode = "QUATERNION"
+        b.rotation_quaternion = Quaternion((0, 1, 0), p[k])
     # relaxed, slightly curled fingers
     for s in ("L", "R"):
         for f in range(1, 6):
@@ -926,10 +1005,9 @@ def animate_boy(arm):
 
 def animate_girl(arm):
     stand = arms_down(arm, P(torso=0.03, head=0.12, headRoll=-0.1))
-    w = solve_arm(arm, stand, "L", (0.03, -0.17, 0.86))
-    w = solve_arm(arm, w, "R", (-0.03, -0.17, 0.87))
-    w["curl"] = 0.3
-    r = solve_arm(arm, {**w, "head": -0.06, "headRoll": -0.05}, "R", (-0.18, -0.45, 1.24))
+    w = {**stand, "lShX": -0.12, "rShX": -0.12, "lEl": -0.35, "rEl": -0.35, "curl": 0.38}
+    r = solve_arm(arm, {**w, "head": 0.05, "headRoll": -0.05}, "R", (-0.12, -0.3, 0.98))
+    r["rTwist"] = TWIST
     r["curl"] = 0.05
 
     def smooth(t):
