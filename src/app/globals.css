@@ -1,0 +1,72 @@
+@import "tailwindcss";
+
+@theme {
+  --font-bn-serif: "Noto Serif Bengali", "Hind Siliguri", serif;
+  --font-bn-sans: "Hind Siliguri", "Noto Serif Bengali", sans-serif;
+  --font-en-serif: "Cormorant Garamond", Georgia, serif;
+  --font-ui: "Hind Siliguri", ui-sans-serif, system-ui, sans-serif;
+}
+
+.font-bn-serif { font-family: var(--font-bn-serif); }
+.font-bn-sans { font-family: var(--font-bn-sans); }
+.font-en-serif { font-family: var(--font-en-serif); }
+.font-ui { font-family: var(--font-ui); }
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: #07060a;
+  color: #fff4e2;
+  overscroll-behavior: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.text-glow {
+  text-shadow:
+    0 0 18px rgba(255, 196, 120, 0.35),
+    0 1px 2px rgba(20, 10, 0, 0.55);
+}
+
+.ctrl-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 9999px;
+  color: #fbe8c8;
+  background: rgba(20, 14, 8, 0.22);
+  border: 1px solid rgba(246, 215, 163, 0.22);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  transition: background 0.4s, border-color 0.4s, transform 0.3s;
+}
+.ctrl-btn:hover { background: rgba(255, 240, 210, 0.12); border-color: rgba(246, 215, 163, 0.5); }
+.ctrl-btn:active { transform: scale(0.94); }
+.ctrl-btn:focus-visible { outline: 2px solid rgba(246, 215, 163, 0.7); outline-offset: 2px; }
+
+.ctrl-pill {
+  padding: 0.7rem 1.6rem;
+  border-radius: 9999px;
+  color: #fbe8c8;
+  background: rgba(20, 14, 8, 0.25);
+  border: 1px solid rgba(246, 215, 163, 0.3);
+  backdrop-filter: blur(10px);
+}
+
+.portrait-mask {
+  -webkit-mask-image: linear-gradient(to bottom, black 70%, transparent 100%);
+  mask-image: linear-gradient(to bottom, black 70%, transparent 100%);
+}
+
+@keyframes petal-fall {
+  0% { transform: translate3d(0, -40px, 0) rotate(0deg); opacity: 0; }
+  10% { opacity: 0.9; }
+  100% { transform: translate3d(60px, 110vh, 0) rotate(540deg); opacity: 0.6; }
+}
+.fallback-petal { animation: petal-fall linear infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .fallback-petal { animation-duration: 40s !important; }
+}
