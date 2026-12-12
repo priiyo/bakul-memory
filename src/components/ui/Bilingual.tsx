@@ -9,7 +9,7 @@ export function Bilingual({
   className = "",
 }: {
   bn: string;
-  en: string;
+  en?: string;
   size?: "xl" | "lg" | "md" | "sm";
   className?: string;
 }) {
@@ -22,7 +22,7 @@ export function Bilingual({
   return (
     <div className={`flex flex-col items-center text-center ${className}`}>
       <p className={`font-bn-serif ${bnSize} leading-[1.6] text-[#fff4e2] text-glow whitespace-pre-line`}>{bn}</p>
-      {SHOW_ENGLISH && (
+      {SHOW_ENGLISH && en && (
         <p className="font-en-serif italic mt-2 text-[0.95rem] sm:text-lg tracking-wide text-[#f3d9b1]/70">{en}</p>
       )}
     </div>

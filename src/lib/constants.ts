@@ -70,7 +70,8 @@ export interface TextCue {
   from: number;
   to: number;
   bn: string;
-  en: string;
+  /** optional English line (hidden while SHOW_ENGLISH is false) */
+  en?: string;
   size?: "lg" | "md";
 }
 
