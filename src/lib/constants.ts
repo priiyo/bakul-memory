@@ -87,11 +87,28 @@ export const END_AT = 66;
 export const STORY_CUES: TextCue[] = [
   { id: "s2a", from: 1.4, to: 4.9, bn: "চন্দ্রিমা উদ্যানের কোথাও...", en: "Somewhere in Chandrima Uddan..." },
   { id: "s2b", from: 5.3, to: 8.7, bn: "একটা বকুল গাছের নিচে...", en: "Under a Bakul tree..." },
-  { id: "s6", from: 39.5, to: 46.5, bn: "একটা সাধারণ মুহূর্ত, যা হয়ে উঠল অবিস্মরণীয়।", en: "An ordinary moment became an unforgettable memory.", size: "md" },
+  { id: "s6", from: 46, to: 51.5, bn: "একটা সাধারণ মুহূর্ত, যা হয়ে উঠল অবিস্মরণীয়।", en: "An ordinary moment became an unforgettable memory.", size: "md" },
   { id: "f1", from: 52.5, to: 57.2, bn: "হয়তো এটা ছিল খুব ছোট্ট একটা মুহূর্ত...", en: "Maybe it was just a little moment..." },
   { id: "f2", from: 57.8, to: 62.6, bn: "কিন্তু কিছু ছোট্ট মুহূর্ত চিরকাল থেকে যায়।", en: "But some little moments stay forever." },
   { id: "f3", from: 63.4, to: Infinity, bn: "বকুল গাছের নিচে।\nএকটি স্মৃতি, যা আমি সারাজীবন আগলে রাখব।", en: "Under the Bakul tree. A memory I'll always keep." },
 ];
+
+/**
+ * Lines that rise one by one while he gives her the flowers.
+ * Replace these with your own words — one line per entry.
+ */
+export const FLOWER_LINES: string[] = [
+  "ঝরে পড়া প্রতিটা বকুলে",
+  "আমি তোমার জন্য একটু করে বিকেল কুড়াই।",
+  "তুমি দূরে দাঁড়িয়ে হাসো,",
+  "আর আমার হাতে জমে ওঠে",
+  "একমুঠো সাদা সুবাস।",
+  "এই ফুলগুলো তোমার,",
+  "ঠিক যেমন এই বিকেলটাও।",
+];
+/** When the first line appears, and how long each line stays (seconds). */
+export const FLOWER_LINES_START = 29.2;
+export const FLOWER_LINE_EVERY = 2.3;
 
 export const REPLAY_TEXT = { bn: "স্মৃতিটা আবার ফিরে দেখো", en: "Relive this memory" };
 

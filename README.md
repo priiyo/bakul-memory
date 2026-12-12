@@ -46,22 +46,29 @@ Useful URL options:
 | `public/audio/bakultola.mp3` | "Bakultola" — original piano + strings music made for this memory |
 
 ### Editing the characters
-The characters are built entirely from code in Blender, so they can be changed and re-exported:
+The characters are realistic human bodies built from the CC0 MakeHuman base mesh, morph
+targets, skeleton and skin weights, dressed and animated in Blender by a script:
 
 ```bash
-pip install bpy==5.3.1          # Blender as a Python module (Python 3.13)
-python scripts/blender/build_characters.py out/ preview
+pip install bpy==5.3.1   # Blender as a Python module (Python 3.13)
+git clone --depth 1 --filter=blob:none --sparse https://github.com/makehumancommunity/makehuman mh
+git -C mh sparse-checkout set makehuman/data
+python scripts/blender/build_realistic_characters.py mh/makehuman/data out/
 cp out/boy.glb out/girl.glb public/models/
 ```
 
-Skin, hair and clothing colours, body proportions and poses are near the top of each
-`build_boy()` / `build_girl()` function. Each animation clip (`Idle`, `PickFlower`, `HoldLook`,
-`Watch`, `Reach`) is a small pose function in the same file.
+Body shape (height, build, face), skin tone, hair and clothes are set in the `BOY` / `GIRL`
+dictionaries and the `dress_boy` / `dress_girl` functions. Each animation clip (`Idle`,
+`PickFlower`, `HoldLook`, `Watch`, `Reach`) is a small pose function in the same file.
 
 ### Adding a new animation
 1. In `scripts/blender/build_characters.py`, add a clip with `bake_clip(arm, "MyClip", seconds, pose_fn)`.
 2. Re-export the GLB (above).
 3. Add a cue in `ANIMATION_CUES` in `src/lib/constants.ts`, e.g. `{ clip: "MyClip", at: 47 }`.
+
+### The lines that rise while he gives her the flowers
+Edit `FLOWER_LINES` in `src/lib/constants.ts` — one line per entry. `FLOWER_LINES_START` and
+`FLOWER_LINE_EVERY` set when they begin and how long each one stays.
 
 Clips can also be made in the Blender app (or taken from Mixamo) as long as they target the
 same skeleton — they just need to be exported as named animations in the GLB.
@@ -109,7 +116,7 @@ relative paths: `NEXT_PUBLIC_BASE=. npm run build`.
 | 0–9 s | **Passage of time** — particles stream past, abstract clock rings turn, motes become tiny Bakul flowers |
 | 9–20 s | **The Bakul tree** — warm white flash, slow camera reveal of the tree, light shafts, dust, falling flowers |
 | 20–25 s | **The two of them** — he bends and gathers flowers one by one; she watches him |
-| 25–36 s | **Flower particles** — as he lifts one flower, light rises from it, swirls around him, streams to her and blooms into Bakul flowers |
+| 25–40 s | **Flower particles** — as he lifts one flower, light rises from it; then real Bakul flowers float from his hands to her while your lines rise one by one |
 | 36–50 s | **The memory comes alive** — the light gathers into one great Bakul flower with an arc of small flowers joining them |
 | 50–66 s | **The final moment** — everything slows, the camera drifts back, the world softens; closing lines and **স্মৃতিটা আবার ফিরে দেখো** |
 
@@ -180,7 +187,8 @@ scripts/
 
 ## 8. Known limitations
 
-- The characters are stylised 3D animation characters (like an animated film), made from simple
-  sculpted forms. For photo-real people, create avatars from photos with a tool such as
-  MetaPerson / Avaturn, then rig them on the same skeleton and swap the GLB files.
+- The characters are realistic 3D people, but not exact likenesses. Their faces come from
+  MakeHuman body shapes, not from photos. For true look-alikes, create avatars from photos with a
+  tool such as MetaPerson / Avaturn, then rig them on the same skeleton and swap the GLB files.
+- Hair and clothes are simple shells (no strand simulation), so they read best at story distance.
 - The tree, lawn and park are procedural, inspired by Chandrima Uddan rather than a scan of the exact spot.

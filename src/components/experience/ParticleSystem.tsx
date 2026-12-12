@@ -35,7 +35,6 @@ function buildGeometry(N: number): THREE.BufferGeometry {
   const tangent = new THREE.Vector3();
   const side = new THREE.Vector3();
   const up = new THREE.Vector3(0, 1, 0);
-  const FLOWERS = 11;
   const ARC_FLOWERS = 26;
 
   for (let i = 0; i < N; i++) {
@@ -48,21 +47,18 @@ function buildGeometry(N: number): THREE.BufferGeometry {
     tangent.copy(p2).sub(p).normalize();
     side.crossVectors(tangent, up).normalize();
     const ang = u * 18 + rnd() * 6.28;
-    const rad = 0.03 + Math.pow(rnd(), 2) * 0.09;
+    const rad = 0.08 + Math.pow(rnd(), 1.5) * 0.38;
     p.addScaledVector(side, Math.cos(ang) * rad).addScaledVector(up, Math.sin(ang) * rad);
     aBridge.set([p.x, p.y, p.z], i * 3);
 
-    // delicate flowers blooming along the ribbon
-    const fk = Math.min(FLOWERS - 1, Math.floor(u * FLOWERS));
-    const fu = (fk + 0.5) / FLOWERS;
-    quadBezier(A, C, B, fu, p);
-    const fr = 0.13 + ((fk * 37) % 7) * 0.014;
-    const [fx, fy] = bakulPoint(rnd, fr);
-    const tilt = fk * 0.6;
-    aFlowers.set([p.x + fx * Math.cos(tilt) * 0.9, p.y + fy, p.z + fx * Math.sin(tilt) * 0.5], i * 3);
+    // a soft halo of light around the flowers gathering in front of her
+    const hu = rnd() * Math.PI * 2;
+    const hv = Math.acos(2 * rnd() - 1);
+    const hr = 0.18 + Math.pow(rnd(), 0.5) * 0.45;
+    aFlowers.set([B.x + 0.12 + Math.sin(hv) * Math.cos(hu) * hr, B.y - 0.1 + Math.cos(hv) * hr * 0.8, B.z + 0.1 + Math.sin(hv) * Math.sin(hu) * hr], i * 3);
 
     // one great Bakul flower above them + an arc of small flowers joining them
-    if (rnd() < 0.62) {
+    if (rnd() < 1.0) {
       const [gx, gy] = bakulPoint(rnd, 1.15, 18, 0.24);
       aGrand.set([GRAND_CENTER.x + gx, GRAND_CENTER.y + gy, GRAND_CENTER.z + (rnd() - 0.5) * 0.06], i * 3);
     } else {
@@ -145,7 +141,7 @@ void main(){
   vec4 mv = modelViewMatrix * vec4(pos, 1.0);
   gl_Position = projectionMatrix * mv;
 
-  vec3 gold = vec3(1.0, 0.8, 0.48) * 1.6;
+  vec3 gold = vec3(1.0, 0.8, 0.48) * 1.35;
   vec3 cream = vec3(1.0, 0.95, 0.82) * 1.12;
   vec3 col = mix(gold, cream, e3);
   col = mix(col, mix(cream, gold, step(0.6, aRand.w)), e5);
@@ -153,14 +149,14 @@ void main(){
   vCol = col;
 
   // only a few motes rise from the flower at first; the rest join as the stream forms
-  float early = st(t, 25.45 + d * 0.5, 25.9 + d * 0.5);
+  float early = st(t, 25.45 + d * 0.5, 25.9 + d * 0.5) * 0.6;
   float later = st(t, 28.6 + aU * 2.2, 29.8 + aU * 2.2);
   float appear = mix(early, later, step(0.22, aRand.w));
-  appear *= mix(0.55, 1.0, e2) * mix(1.0, 0.75, e3 * (1.0 - e5));
+  appear *= mix(0.55, 0.14, e2 * (1.0 - e5)) * mix(1.0, 3.0, e5);
   appear *= 1.0 - st(t, 56.0, 66.0) * 0.75;
   vA = appear;
 
-  float size = (0.016 + aRand.z * 0.016) * mix(1.0, 0.7, e3 * (1.0 - e5));
+  float size = (0.016 + aRand.z * 0.016) * mix(1.0, 0.6, e2 * (1.0 - e5));
   size *= 1.0 + e6 * 0.4;
   gl_PointSize = size * uPixel / -mv.z;
 }

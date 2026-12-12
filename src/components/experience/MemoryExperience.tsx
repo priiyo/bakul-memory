@@ -13,6 +13,7 @@ import { SceneRoot, startStory } from "./SceneRoot";
 import { burst } from "./BurstSystem";
 import { IntroOverlay } from "../ui/IntroOverlay";
 import { StoryText } from "../ui/StoryText";
+import { PoemLines } from "../ui/PoemLines";
 import { AudioControl } from "../ui/AudioControl";
 import { MemoryControls } from "../ui/MemoryControls";
 import { LoadingScreen } from "../ui/LoadingScreen";
@@ -196,6 +197,7 @@ export default function MemoryExperience() {
 
       <IntroOverlay visible={ui.phase === "intro"} onEnter={enter} />
       {ui.phase === "story" && <StoryText key={ui.runId} onReplay={replay} />}
+      {ui.phase === "story" && <PoemLines key={"p" + ui.runId} />}
 
       <div className="fixed top-4 right-4 sm:top-6 sm:right-6 z-30 flex gap-2.5">
         {ui.phase !== "loading" && <MemoryControls />}

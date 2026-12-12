@@ -16,6 +16,7 @@ import { FallingFlowers } from "./FallingFlowers";
 import { CharacterScene } from "./CharacterScene";
 import { ParticleSystem } from "./ParticleSystem";
 import { BurstSystem } from "./BurstSystem";
+import { FlowerStream } from "./FlowerStream";
 
 /** The story clock. Everything else reads from it, so scrubbing and replay are always consistent. */
 function Clock() {
@@ -82,6 +83,7 @@ export function SceneRoot({ q, onParticlesReady }: { q: QualitySettings; onParti
             <BakulTree leafCards={q.leafCards} shadows={q.shadows} />
             <FallingFlowers count={q.falling} groundCount={q.groundFlowers} />
             <CharacterScene onReady={onParticlesReady} />
+            <FlowerStream />
           </BakulEnvironment>
         </WorldSwitch>
         <ParticleSystem count={Math.round(q.memoryParticles * 1.3)} />

@@ -110,12 +110,31 @@ export function heroFlowerSpots() {
 const tip = new THREE.Vector3();
 const tmp = new THREE.Vector3();
 function fingertip(root: THREE.Object3D, side: "L" | "R", out: THREE.Vector3) {
-  const hand = bone(root, `hand.${side}`);
-  const fore = bone(root, `forearm.${side}`);
+  const hand = bone(root, `wrist.${side}`);
+  const fore = bone(root, `lowerarm02.${side}`);
   if (!hand || !fore) return out.set(0, 0, 0);
   hand.getWorldPosition(out);
   fore.getWorldPosition(tmp);
-  return out.addScaledVector(tmp.sub(out).normalize(), -0.09);
+  return out.addScaledVector(tmp.sub(out).normalize(), -0.12);
+}
+
+/** Natural blinking through the "blink" morph target baked into each body. */
+function useBlink(root: THREE.Object3D, seed: number) {
+  return useMemo(() => {
+    const targets: { mesh: THREE.Mesh; i: number }[] = [];
+    root.traverse((o) => {
+      const m = o as THREE.Mesh;
+      if (m.isMesh && m.morphTargetDictionary && "blink" in m.morphTargetDictionary) {
+        targets.push({ mesh: m, i: m.morphTargetDictionary.blink });
+      }
+    });
+    return (at: number) => {
+      const period = 3.6 + (seed % 3) * 0.7;
+      const ph = (at + seed) % period;
+      const v = ph < 0.16 ? Math.sin((ph / 0.16) * Math.PI) : 0;
+      for (const t of targets) if (t.mesh.morphTargetInfluences) t.mesh.morphTargetInfluences[t.i] = v;
+    };
+  }, [root, seed]);
 }
 
 export function CharacterScene({ onReady }: { onReady?: () => void }) {
@@ -123,6 +142,8 @@ export function CharacterScene({ onReady }: { onReady?: () => void }) {
   const girl = useRig(MODELS.girl);
   const flowerTex = useTexture(A("/images/bakul-flower.png"));
   const boyRoot = useRef<THREE.Group>(null);
+  const blinkBoy = useBlink(boy.scene, 1);
+  const blinkGirl = useBlink(girl.scene, 2.3);
   const girlRoot = useRef<THREE.Group>(null);
 
   // flowers he is holding
@@ -138,18 +159,18 @@ export function CharacterScene({ onReady }: { onReady?: () => void }) {
     });
     const fg = new THREE.PlaneGeometry(0.06, 0.06);
     const inHand: THREE.Mesh[] = [];
-    const handL = bone(boy.scene, "hand.L");
+    const handL = bone(boy.scene, "wrist.L");
     for (let i = 0; i < 6; i++) {
       const f = new THREE.Mesh(fg, fm);
-      f.position.set(((i * 37) % 5) * 0.012 - 0.024, 0.06 + ((i * 13) % 3) * 0.012, ((i * 7) % 4) * 0.01 - 0.02);
+      f.position.set(((i * 37) % 5) * 0.012 - 0.024, 0.08 + ((i * 13) % 3) * 0.012, ((i * 7) % 4) * 0.01 - 0.03);
       f.rotation.set(i * 1.3, i * 0.7, i * 2.1);
       f.visible = false;
       handL?.add(f);
       inHand.push(f);
     }
     const heroInHand = new THREE.Mesh(fg, fm);
-    heroInHand.position.set(0, 0.09, 0);
-    bone(boy.scene, "hand.R")?.add(heroInHand);
+    heroInHand.position.set(0, 0.11, -0.02);
+    bone(boy.scene, "wrist.R")?.add(heroInHand);
     return { inHand, heroInHand };
   }, [boy, flowerTex]);
 
@@ -172,6 +193,8 @@ export function CharacterScene({ onReady }: { onReady?: () => void }) {
     const t = xp.ui.phase === "story" ? xp.t : 0;
     const by = evaluate(boy, ANIMATION_CUES.boy, t);
     evaluate(girl, ANIMATION_CUES.girl, t);
+    blinkBoy(xp.at);
+    blinkGirl(xp.at);
     if (boyRoot.current) boyRoot.current.rotation.y = BOY_FACING + by;
 
     // which flowers are in his hands
@@ -190,7 +213,7 @@ export function CharacterScene({ onReady }: { onReady?: () => void }) {
     boyRoot.current?.updateMatrixWorld(true);
     fingertip(boy.scene, "R", xp.boyHand);
     fingertip(boy.scene, "L", xp.boyHandL);
-    const chest = bone(girl.scene, "chest");
+    const chest = bone(girl.scene, "spine01");
     if (chest) chest.getWorldPosition(xp.girlChest);
   });
 
