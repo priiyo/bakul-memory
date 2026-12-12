@@ -75,11 +75,19 @@ export interface TextCue {
   size?: "lg" | "md";
 }
 
-export const INTRO_TEXT = {
+/** Your own lines (rise one by one while he gives her the flowers). */
+export const MY_LINES = {
   line1: { bn: "তুমি চাইলে কী না দিতে পারি আমি?" },
   line2: { bn: "কাকডাকা ভোরে উঠে, তুমি চাইলে এক বুক নদী সাঁতরে"},
   enter: { bn: "ওপারের বাগান থেকে সবচেয়ে সুন্দর ফুলগুলো নিয়ে এসে তোমার হাতে দিয়ে বলতাম"},
   title: { bn: "এই দ‍্যাখো, তুমি চাইলে কী না দিতে পারি আমি!!"},
+};
+
+export const INTRO_TEXT = {
+  line1: { bn: "কিছু মুহূর্ত আসলে কখনো চলে যায় না।" },
+  line2: { bn: "চলো, তার একটায় আবার ফিরে যাই।" },
+  enter: { bn: "স্মৃতির ভেতরে চলো" },
+  title: { bn: "বকুলতলার স্মৃতি" },
 };
 
 export const END_AT = 66;
@@ -98,18 +106,10 @@ export const STORY_CUES: TextCue[] = [
  * Lines that rise one by one while he gives her the flowers.
  * Replace these with your own words — one line per entry.
  */
-export const FLOWER_LINES: string[] = [
-  "ঝরে পড়া প্রতিটা বকুলে",
-  "আমি তোমার জন্য একটু করে বিকেল কুড়াই।",
-  "তুমি দূরে দাঁড়িয়ে হাসো,",
-  "আর আমার হাতে জমে ওঠে",
-  "একমুঠো সাদা সুবাস।",
-  "এই ফুলগুলো তোমার,",
-  "ঠিক যেমন এই বিকেলটাও।",
-];
+export const FLOWER_LINES: string[] = Object.values(MY_LINES).map((l) => l.bn);
 /** When the first line appears, and how long each line stays (seconds). */
 export const FLOWER_LINES_START = 29.2;
-export const FLOWER_LINE_EVERY = 2.3;
+export const FLOWER_LINE_EVERY = 3.1;
 
 export const REPLAY_TEXT = { bn: "স্মৃতিটা আবার ফিরে দেখো", en: "Relive this memory" };
 
