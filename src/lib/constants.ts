@@ -75,19 +75,19 @@ export interface TextCue {
 }
 
 export const INTRO_TEXT = {
-  line1: { bn: "কিছু মুহূর্ত আসলে কখনো চলে যায় না।", en: "Some moments never really leave us." },
-  line2: { bn: "চলো, তার একটায় আবার ফিরে যাই।", en: "Let's go back to one of them." },
-  enter: { bn: "স্মৃতির ভেতরে চলো", en: "Enter the Memory" },
-  title: { bn: "বকুলতলার স্মৃতি", en: "The Memory Beneath the Bakul Tree" },
+  line1: { bn: "তুমি চাইলে কী না দিতে পারি আমি?" },
+  line2: { bn: "কাকডাকা ভোরে উঠে, তুমি চাইলে এক বুক নদী সাঁতরে"},
+  enter: { bn: "ওপারের বাগান থেকে সবচেয়ে সুন্দর ফুলগুলো নিয়ে এসে তোমার হাতে দিয়ে বলতাম"},
+  title: { bn: "এই দ‍্যাখো, তুমি চাইলে কী না দিতে পারি আমি!!"},
 };
 
 export const END_AT = 66;
 
 /** Story text cues, in seconds of story time. */
 export const STORY_CUES: TextCue[] = [
-  { id: "s2a", from: 1.4, to: 4.9, bn: "চন্দ্রিমা উদ্যানের কোথাও...", en: "Somewhere in Chandrima Uddan..." },
+  { id: "s2a", from: 1.4, to: 4.9, bn: "চন্দ্রিমা উদ্যানের কোথাও..." },
   { id: "s2b", from: 5.3, to: 8.7, bn: "একটা বকুল গাছের নিচে...", en: "Under a Bakul tree..." },
-  { id: "s6", from: 46, to: 51.5, bn: "একটা সাধারণ মুহূর্ত, যা হয়ে উঠল অবিস্মরণীয়।", en: "An ordinary moment became an unforgettable memory.", size: "md" },
+  { id: "s6", from: 46, to: 51.5, bn: "একটা সাধারণ মুহূর্ত", en: "An ordinary moment became an unforgettable memory.", size: "md" },
   { id: "f1", from: 52.5, to: 57.2, bn: "হয়তো এটা ছিল খুব ছোট্ট একটা মুহূর্ত...", en: "Maybe it was just a little moment..." },
   { id: "f2", from: 57.8, to: 62.6, bn: "কিন্তু কিছু ছোট্ট মুহূর্ত চিরকাল থেকে যায়।", en: "But some little moments stay forever." },
   { id: "f3", from: 63.4, to: Infinity, bn: "বকুল গাছের নিচে।\nএকটি স্মৃতি, যা আমি সারাজীবন আগলে রাখব।", en: "Under the Bakul tree. A memory I'll always keep." },
